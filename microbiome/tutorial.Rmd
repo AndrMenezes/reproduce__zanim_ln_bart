@@ -9,7 +9,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "./figures/")
 # Real data illustrations: Human gut microbiome data
 
 This tutorial provides guidelines for reproducing the real data analysis of human gut microbiome (Section 4.1) of the paper
-[“Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees”](https://arxiv.org/abs/2601.08067)
+[“Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees”](https://arxiv.org/abs/2601.08067).
 
 We analysed the human gut microbiome data studied by [Wu et al. (2011)]().
 The data describe compositional counts of $d=28$ genera-level operational
@@ -52,7 +52,7 @@ theme_set(
 )
 # Path to keep the results
 path_results <- "./results"
-list.files(path = path_results)
+# list.files(path = path_results)
 ```
 
 # Import data
@@ -431,7 +431,7 @@ source("./gam_additive_summary.R")
 Note that this function requires `mgcv::gam` function. The code below reproduce 
 Figure S.5 of the paper.
 
-```{r posterior-projection-count, cache=TRUE, results='hide'}
+```{r posterior-projection-count, cache=TRUE, results='hide', fig.width=10, fig.height=8}
 clean_x <- function(x) {
   clean_x <- gsub("[[:space:]]+", "_", x)
   clean_x <- gsub("[[:punct:]]", "_", clean_x)
@@ -512,7 +512,7 @@ cowplot::plot_grid(pe_count, p_s2_count, labels = "AUTO", align = "h",
 
 Finally, the code below reproduce Figure S.6.
 
-```{r posterior-projection-zi, cache=TRUE, results='hide'}
+```{r posterior-projection-zi, cache=TRUE, results='hide', fig.width=10, fig.height=8}
 # Check all and the main covariates
 all_covariates_zi <- names(tail(sort(mppi_zi_zanim_ln[, j]), 20))
 main_covariates_zi <- covariate_names[mppi_zi_zanim_ln[, j] > 0.5]
@@ -561,9 +561,5 @@ pe_zi <- fit_gam_zi$partial_effects |>
   geom_rug(aes(x, f_mean), sides = "b", alpha = 0.25) +
   labs(x = "Choline Sphingomyelin", y = "Partial effect") +
   geom_hline(yintercept = 0, linetype = "dashed")
-```
-
-```{r}
 cowplot::plot_grid(pe_zi, p_s2_zi, labels = "AUTO", align = "h", axis = "tb")
 ```
-
