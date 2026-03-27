@@ -1,6 +1,6 @@
 rm(list = ls())
-path_local <- "./pollen/data"
-
+path_data <- "./pollen/data"
+if (!file.exists(path_data)) dir.create(path_data, recursive = TRUE)
 # Load data and split into train
 data("pollen_data", package = "zanicc")
 
@@ -13,5 +13,5 @@ X_test <- pollen_data$X[samples_test, ]
 Y_train <- pollen_data$Y[-samples_test, ]
 Y_test <- pollen_data$Y[samples_test, ]
 
-saveRDS(list(Y = Y_train, X = X_train), file = file.path(path_local, "pollen_data_train.rds"))
-saveRDS(list(Y = Y_test, X = X_test), file = file.path(path_local, "pollen_data_test.rds"))
+saveRDS(list(Y = Y_train, X = X_train), file = file.path(path_data, "pollen_data_train.rds"))
+saveRDS(list(Y = Y_test, X = X_test), file = file.path(path_data, "pollen_data_test.rds"))

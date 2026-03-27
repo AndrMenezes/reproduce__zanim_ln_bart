@@ -2,6 +2,9 @@ rm(list = ls())
 
 # Path
 path_local <- "./microbiome"
+path_data <- file.path(path_local, "data")
+if (!file.exists(path_data)) dir.create(path_data, recursive = TRUE)
+
 
 # Import counts from miLineage data
 data("data.real", package = "miLineage")
@@ -10,9 +13,9 @@ taxa_names <- gsub(pattern = "g__", "", data.real$Tax.real[, 6])
 colnames(Y) <- taxa_names
 
 # Import covariates from the Wu et al. (2011) source
-dat_recall <- readxl::read_excel(path = file.path(path_local, "data", "1208344tables3.xls"),
+dat_recall <- readxl::read_excel(path = file.path(path_data, "1208344tables3.xls"),
                                  sheet = "Recall Data (scaled)")
-dat_ffq <- readxl::read_excel(path = file.path(path_local, "data", "1208344tables4.xls"),
+dat_ffq <- readxl::read_excel(path = file.path(path_data, "1208344tables4.xls"),
                               sheet = "FFQ Data (scaled)")
 head(dat_recall)
 head(dat_ffq)
@@ -49,4 +52,4 @@ zanicc::zi_multinomial(Y)
 # Save data
 list_data <- list(Y = Y, X_ffq = X_ffq_subset, X_recall = X_recall_subset,
                   BMI = data.real$covariate.real[, 1L, drop = FALSE])
-saveRDS(object = list_data, file = file.path(path_local, "data", "microbiome_gut.rds"))
+saveRDS(object = list_data, file = file.path(path_data, "microbiome_gut.rds"))

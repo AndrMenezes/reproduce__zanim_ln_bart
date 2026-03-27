@@ -1,4 +1,7 @@
-
+# Function adapted from the possum package available here:
+# https://github.com/spencerwoody/possum/blob/master/R/additive_summary.R#L48
+#' It implements the method of lower-dimensional posterior summarisation:
+#' See for details: https://www.tandfonline.com/doi/full/10.1080/10618600.2020.1796684
 
 gam_additive_summary <- function(X, formula_ = NULL, f_samples, f = rowMeans(f_samples),
                                  alpha = 0.05,
@@ -86,7 +89,7 @@ gam_additive_summary <- function(X, formula_ = NULL, f_samples, f = rowMeans(f_s
        elapsed_time = elapsed)
 }
 
-
+#' Function to get a quick plot of the partial effects
 plot_partial_effects <- function(data) {
   ggplot(data) +
     # geom_hline(yintercept = 0) +
