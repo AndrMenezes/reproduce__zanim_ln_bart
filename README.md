@@ -1,7 +1,7 @@
 # Replication associated to the paper:
 
 This repository is associated with the article
-[“Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees”](https://arxiv.org/abs/2601.08067), and provides reproducible codes for all simulations and the two applications results presented in the paper.
+[“Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees”](https://arxiv.org/abs/2601.08067), and provides reproducible codes for all simulations and the two applications presented in the paper.
 
 The results depends on the R package [`zanicc`](https://github.com/AndrMenezes/zanicc), which implements the novel
 ZANIM-BART and ZANIM-LN-BART models proposed in the paper, along with other
