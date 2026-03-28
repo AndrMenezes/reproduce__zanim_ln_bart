@@ -1,7 +1,8 @@
-## Human gut microbiome
+## Human gut microbiome data analysis
 
 This folder contains scripts to reproduce the analysis of the human gut microbiome
-data set from [Wu et al. (2011)](https://www.science.org/doi/10.1126/science.1208344).
+data set from [Wu et al. (2011)](https://www.science.org/doi/10.1126/science.1208344)
+presented in the Supplementary Material S.5.
 
 The analysis is divided into two main steps: data processing and drownstream analysis.
 

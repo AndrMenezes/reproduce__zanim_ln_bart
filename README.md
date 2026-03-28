@@ -1,8 +1,7 @@
 # Replication associated to the paper:
 
 This repository is associated with the article
-[“Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees”](https://arxiv.org/abs/2601.08067), and aims to provide reproducible
-codes for all the results presenting in the article.
+[“Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees”](https://arxiv.org/abs/2601.08067), and provides reproducible codes for all simulations and the two applications results presented in the paper.
 
 The results depends on the R package [`zanicc`](https://github.com/AndrMenezes/zanicc), which implements the novel
 ZANIM-BART and ZANIM-LN-BART models proposed in the paper, along with other
@@ -14,18 +13,12 @@ To install the development version of `zanicc`, you can use:
 remotes::install_github("AndrMenezes/zanicc")
 ```
 
-In both the simulation studies and the applications, we compared our models with
-the ZIDM-reg model proposed by [Koslovsky (2023)](https://academic.oup.com/biometrics/article/79/4/3239/7589504).
-We used the corresponding `R` package
-[`ZIDM`](https://github.com/mkoslovsky/ZIDM),
-which can be installed from GitHub as follows:
-
-```{r zidm, eval=FALSE}
-remotes::install_github("/mkoslovsky/ZIDM")
-```
-
 The repository is organised as follows:
 
-- `simulations`:
+- `simulations`: Code for the simulation studies presented in Section 3, comparing the proposed models with existing methods.
+  - `scenario_1`: Counts are generated under different distributional assumptions in a setting with $d = 4$ categories and $n = 400$ observations.
+  - `scenario_2`: Counts are generated under ZANIDM and ZANIM-LN assumptions in a more challenging setting, varying the number of categories $d \in \{20, 40\}$ and sample sizes $n \in \{200, 500, 1000\}$.
 
-- `applications`:
+- `pollen`: Code for the pollen-climate data application  presented in the Section 4.
+
+- `microbiome`: Code for the human gut microbiome data application presented in the Supplementary Material S.5.
