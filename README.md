@@ -19,6 +19,6 @@ The repository is organised as follows:
   - `scenario_1`: Counts are generated under different distributional assumptions in a setting with $d = 4$ categories and $n = 400$ observations.
   - `scenario_2`: Counts are generated under ZANIDM and ZANIM-LN assumptions in a more challenging setting, varying the number of categories $d \in \lbrack 20, 40 \rbrack$ and sample sizes $n \in \lbrack 200, 500, 1000 \rbrack$.
 
-- `pollen`: Code for the pollen-climate data application  presented in the Section 4.
+- `pollen`: Code for the pollen-climate data application  presented in Section 4.
 
-- `microbiome`: Code for the human gut microbiome data application presented in the Supplementary Material S.5.
+- `microbiome`: Code for the human gut microbiome data application presented in Supplementary Material S.5.
