@@ -1,12 +1,12 @@
 # Reproducible Code for "Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees"
 
 This repository is associated with the article
-["Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees"](https://arxiv.org/abs/2601.08067), and provides reproducible code for all simulations and the two applications presented in the paper.
+["Bayesian nonparametric models for zero-inflated count-compositional data using ensembles of regression trees"](https://arxiv.org/abs/2601.08067) and provides reproducible code for all simulations and the two applications presented in the paper.
 
 The results depends on the R package [`zanicc`](https://github.com/AndrMenezes/zanicc), which implements the novel
 ZANIM-BART and ZANIM-LN-BART models proposed in the paper, along with other
 related models from the literature such as the multinomial logistic BART and
-the ZANIDM regression models.
+ZANIDM regression models.
 
 To install the development version of `zanicc`, you can use:
 ``` r
@@ -17,7 +17,7 @@ The repository is organised as follows:
 
 - `simulations`: Code for the simulation studies presented in Section 3, comparing the proposed models with existing methods.
   - `scenario_1`: Counts are generated under different distributional assumptions in a setting with $d = 4$ categories and $n = 400$ observations.
-  - `scenario_2`: Counts are generated under ZANIDM and ZANIM-LN assumptions in a more challenging setting, varying the number of categories $d \in \{20, 40\}$ and sample sizes $n \in \{200, 500, 1000\}$.
+  - `scenario_2`: Counts are generated under ZANIDM and ZANIM-LN assumptions in a more challenging setting, varying the number of categories $d \in \{ 20, 40 \}$ and sample sizes $n \in \{ 200, 500, 1000 \}$.
 
 - `pollen`: Code for the pollen-climate data application  presented in the Section 4.
 
