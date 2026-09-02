@@ -17,7 +17,7 @@ The repository is organised as follows:
 
 - `simulations`: Code for the simulation studies presented in Section 3, comparing the proposed models with existing methods.
   - `scenario_1`: Counts are generated under different distributional assumptions in a setting with $d = 4$ categories and $n = 400$ observations.
-  - `scenario_2`: Counts are generated under ZANIDM and ZANIM-LN assumptions in a more challenging setting, varying the number of categories $d \in \{ 20, 40 \}$ and sample sizes $n \in \{ 200, 500, 1000 \}$.
+  - `scenario_2`: Counts are generated under ZANIDM and ZANIM-LN assumptions in a more challenging setting, varying the number of categories $d \in \lbrack 20, 40 \rbrack$ and sample sizes $n \in \lbrack 200, 500, 1000 \rbrack$.
 
 - `pollen`: Code for the pollen-climate data application  presented in the Section 4.
 
