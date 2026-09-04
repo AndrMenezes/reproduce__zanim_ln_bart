@@ -142,12 +142,12 @@ p_overall_zi_bp <- ggplot(data = res_zi$df, aes(x = model, y = x)) +
 # p_overall_zi
 
 # Get the relative counts to compute the entropy -------------------------------
-list_yppc_rel <- list(zanicc:::.normalize_composition(y_zanim_bart),
-                      zanicc:::.normalize_composition(y_zanim_ln_bart),
-                      zanicc:::.normalize_composition(y_ml_bart),
-                      zanicc:::.normalize_composition(y_mln_bart),
-                      zanicc:::.normalize_composition(y_zanidm_reg),
-                      zanicc:::.normalize_composition(y_dm_reg))
+list_yppc_rel <- list(zanicc:::.normalise_composition(y_zanim_bart),
+                      zanicc:::.normalise_composition(y_zanim_ln_bart),
+                      zanicc:::.normalise_composition(y_ml_bart),
+                      zanicc:::.normalise_composition(y_mln_bart),
+                      zanicc:::.normalise_composition(y_zanidm_reg),
+                      zanicc:::.normalise_composition(y_dm_reg))
 names(list_yppc_rel) <- models_label
 # Same for the data
 # Y_train <- sweep(Y_train, 1, rowSums(Y_train), "/")
