@@ -44,7 +44,6 @@ if (file.exists(file.path(path_results, "data.rds"))) {
   n_trials <- sample(seq.int(100L, 500L), n_sample, replace = TRUE)
   X <- as.matrix(seq(-1, 1, length.out = n_sample))
   eta_theta <- cbind(5*cos(pi*X), 1.5*sin(2*pi*X), 2*(X^3), -2*(X^2))
-  eta_zeta <- matrix(nrow = n_sample, ncol = d)
   alphas <- exp(eta_theta)
   # Generate covariance matrix
   q_factors <- 2L
@@ -53,10 +52,7 @@ if (file.exists(file.path(path_results, "data.rds"))) {
   true_Sigma_U <- tcrossprod(Gamma) + Psi
   chol_Sigma_U <- chol(true_Sigma_U)
   U <- matrix(nrow = n_sample, ncol = d)
-  for (i in seq_len(n_sample)) {
-    z <- stats::rnorm(n = d)
-    U[i, ] <- drop(z %*% chol_Sigma_U)
-  }
+  for (i in seq_len(n_sample)) U[i, ] <- drop(stats::rnorm(n = d) %*% chol_Sigma_U)
   Y <- true_thetas <- true_varthetas <- matrix(nrow = n_sample, ncol = d)
   for (i in seq_len(n_sample)) {
     p_ij <- alphas[i, ] / sum(alphas[i, ])
