@@ -1,20 +1,11 @@
 rm(list = ls())
 library(fido)
 library(zanicc)
-library(ggplot2)
-library(cowplot)
 
 path_local <- "./simulations/scenario_1"
 path_results <- file.path(path_local, "results_sim_zanidm")
 
 if (!dir.exists(path_results)) dir.create(path_results, recursive = TRUE)
-
-# Plot theme
-theme_set(
-  theme_cowplot(font_size = 16) +
-    background_grid() +
-    theme(text = element_text(size = 16), legend.position = "top")
-)
 
 compute_metrics <- function(true_values, draws,
                             div_fun = zanicc::compute_kl_simplex) {
@@ -36,12 +27,6 @@ tau <- (1 - a0) / a0
 
 if (file.exists(file.path(path_results, "data.rds"))) {
   list_data <- readRDS(file = file.path(path_results, "data.rds"))
-  Y <- list_data$Y
-  X <- list_data$X
-  Z <- list_data$Z
-  true_thetas <- list_data$true_thetas
-  true_zetas <- list_data$true_zetas
-  true_varthetas <- list_data$true_varthetas
 } else {
   set.seed(1212)
   n_trials <- sample(seq.int(100L, 500L), n_sample, replace = TRUE)
@@ -148,6 +133,15 @@ for (r in seq_len(n_replica)) {
   zanidm_sp <- zanicc(Y = Y, X_count = Xbs, X_zi = Xbs, model = "zanidm_reg",
                       ndpost = NDPOST, nskip = NSKIP, keep_draws = TRUE)
 
+  # ZANIM splines
+  zanim_sp <- zanicc(Y = Y, X_count = Xbs, X_zi = Xbs, model = "zanim_reg",
+                     ndpost = NDPOST, nskip = NSKIP, keep_draws = TRUE)
+
+  # ZANIM-LN splines
+  zanim_ln_sp <- zanicc(Y = Y, X_count = Xbs, X_zi = Xbs, model = "zanim_ln_reg",
+                        ndpost = NDPOST, nskip = NSKIP, keep_draws = TRUE)
+
+
   # Multinomial-LN-GP
   d <- ncol(Y)
   n <- nrow(Y)
@@ -169,6 +163,8 @@ for (r in seq_len(n_replica)) {
                            mult_ln_bart = mult_ln_bart$draws_theta,
                            zanidm_reg = zanidm_reg$draws_theta,
                            zanidm_sp = zanidm_sp$draws_theta,
+                           zanim_sp = zanim_sp$draws_theta,
+                           zanim_ln_sp = zanim_ln_sp$draws_theta,
                            dm_reg = dm_reg$draws_theta,
                            mult_ln_gp = draws_theta_gp)
 
@@ -179,14 +175,19 @@ for (r in seq_len(n_replica)) {
     mult_ln_bart = mult_ln_bart$draws_abundance,
     zanidm_reg = zanidm_reg$draws_abundance,
     zanidm_sp = zanidm_sp$draws_abundance,
+    zanim_sp = zanim_sp$draws_abundance,
+    zanim_ln_sp = zanim_ln_sp$draws_abundance,
     dm_reg = dm_reg$draws_abundance,
-    mult_ln_gp = draws_abundance_gp)
+    mult_ln_gp = draws_abundance_gp
+  )
 
   list_draws_zeta <- list(
     zanim_bart = zanim_bart$draws_zeta,
     zanim_ln_bart = zanim_ln_bart$draws_zeta,
     zanidm_reg = zanidm_reg$draws_zeta,
-    zanidm_sp = zanidm_sp$draws_zeta)
+    zanidm_sp = zanidm_sp$draws_zeta,
+    zanim_sp = zanim_sp$draws_zeta,
+    zanim_ln_sp = zanim_ln_sp$draws_zeta)
 
   theta <- lapply(list_draws_theta,
                   function(draws)
@@ -211,7 +212,8 @@ for (r in seq_len(n_replica)) {
 
 
   structural_zeros <- lapply(list_draws_vartheta[c("zanim_bart", "zanim_ln_bart",
-                                                   "zanidm_reg", "zanidm_sp")],
+                                                   "zanidm_reg", "zanidm_sp",
+                                                   "zanim_sp", "zanim_ln_sp")],
                              function(draws) {
                                by_category <- lapply(seq_len(d), function(j) {
                                  per_draw <- lapply(seq_len(dim(draws)[3L]), function(k) {

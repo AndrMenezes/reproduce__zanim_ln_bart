@@ -47,6 +47,15 @@ tab_zanidm$coverage_95_vartheta[which(tab_zanidm$model == "mult_bart")] <- NA_re
 tab_mln$js_vartheta[which(tab_mln$model == "mult_bart")] <- NA_real_
 tab_mln$coverage_95_vartheta[which(tab_mln$model == "mult_bart")] <- NA_real_
 
+tab_sd_zanim$js_vartheta[which(tab_sd_zanim$model == "mult_bart")] <- NA_real_
+tab_sd_zanim$coverage_95_vartheta[which(tab_sd_zanim$model == "mult_bart")] <- NA_real_
+tab_sd_zanim_ln$js_vartheta[which(tab_sd_zanim_ln$model == "mult_bart")] <- NA_real_
+tab_sd_zanim_ln$coverage_95_vartheta[which(tab_sd_zanim_ln$model == "mult_bart")] <- NA_real_
+tab_sd_zanidm$js_vartheta[which(tab_sd_zanidm$model == "mult_bart")] <- NA_real_
+tab_sd_zanidm$coverage_95_vartheta[which(tab_sd_zanidm$model == "mult_bart")] <- NA_real_
+tab_sd_mln$js_vartheta[which(tab_sd_mln$model == "mult_bart")] <- NA_real_
+tab_sd_mln$coverage_95_vartheta[which(tab_sd_mln$model == "mult_bart")] <- NA_real_
+
 # Append in list
 list_tabs <- list(tab_zanim, tab_zanidm, tab_zanim_ln, tab_mln)
 list_tabs_sd <- list(tab_sd_zanim, tab_sd_zanidm, tab_sd_zanim_ln, tab_sd_mln)
@@ -96,14 +105,16 @@ for (i in seq_len(length(list_tabs))) {
   }
 
   # Add the standard deviation in parenthesis
-  cols <- c("kl_theta", "js_vartheta", "kl_zeta",
-            "coverage_95_theta", "coverage_95_vartheta", "coverage_95_zeta",
-            "f1")
-  cols <- if (i == 4) cols[-c(3, 6, 7)] else cols
-  for (h in cols) {
-    tab_cur[[h]] <- sapply(seq_len(nrow(tab_cur)), function(k) {
-      sprintf("%s (%.4f)", tab_cur[[h]][k], tab_cur_sd[[h]][k])
-    })
+  if (TRUE) {
+    cols <- c("kl_theta", "js_vartheta", "kl_zeta",
+              "coverage_95_theta", "coverage_95_vartheta", "coverage_95_zeta",
+              "f1")
+    cols <- if (i == 4) cols[-c(3, 6, 7)] else cols
+    for (h in cols) {
+      tab_cur[[h]] <- sapply(seq_len(nrow(tab_cur)), function(k) {
+        sprintf("%s (%.4f)", tab_cur[[h]][k], tab_cur_sd[[h]][k])
+      })
+    }
   }
   list_tabs[[i]] <- tab_cur[match(order_rows, tab_cur$model), ]
 }
