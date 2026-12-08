@@ -48,7 +48,7 @@ for (i in seq_len(LEN_MODELS)) {
   lapply(X = seq_len(N_REPLICAS), FUN = function(r) {
 
     # Import data
-    ff <- file.path(path_data, paste0("sim_data_", dgp, "__d", DIMENSION, "r", r, ".rds"))
+    ff <- file.path(path_data, paste0("sim_data_", dgp, "__d=", DIMENSION, "_r=", r, ".rds"))
     dat <- readRDS(file = ff)
     Y <- dat$Y[idx, ]
     X <- dat$X[idx, ]

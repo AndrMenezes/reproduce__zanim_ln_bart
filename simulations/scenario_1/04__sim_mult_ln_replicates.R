@@ -19,7 +19,7 @@ compute_metrics <- function(true_values, draws,
 }
 
 # Simulate data ----------------------------------------------------------------
-n_replica <- 10L
+n_replica <- 50L
 n_sample <- 400L
 d <- 4L
 

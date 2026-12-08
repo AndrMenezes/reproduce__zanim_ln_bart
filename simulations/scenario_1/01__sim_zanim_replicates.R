@@ -19,9 +19,9 @@ compute_metrics <- function(true_values, draws,
 }
 
 # Simulate data ----------------------------------------------------------------
+n_replica <- 50L
 d <- 4L
 n_sample <- 400L
-n_replica <- 50L
 
 if (file.exists(file.path(path_results, "data.rds"))) {
   list_data <- readRDS(file = file.path(path_results, "data.rds"))
