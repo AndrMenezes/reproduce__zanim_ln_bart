@@ -39,7 +39,6 @@ draws_theta <- vector(mode = "list", length = NCHAIN)
 draws_zeta <- vector(mode = "list", length = NCHAIN)
 draws_chol_Sigma_V <- vector(mode = "list", length = NCHAIN)
 for (k in seq_len(NCHAIN)) {
-
   zanim_ln_bart <- zanicc(Y = Y, X_count = X, X_zi = X, model = "zanim_ln_bart",
                           ntrees_theta = NTREES_THETA, ntrees_zeta = NTREES_ZETA,
                           ndpost = NDPOST, nskip = NSKIP, keep_draws = TRUE,
@@ -61,29 +60,7 @@ saveRDS(object = draws_chol_Sigma_V,
 
 gc()
 
-# Hyperparameter controlling the shrinkage of the trees
-draws_sigma_theta_hyperprior <- readRDS(file = file.path(path_results,
-                                                         "sigma_theta_hyperprior.rds"))
-
-data_ <- data.frame(iter = rep(1:NDPOST, times = NCHAIN),
-                    chain = rep(1:NCHAIN, each = NDPOST),
-                    value = unlist(draws_sigma_theta_hyperprior))
-
-ggplot(data_, aes(x = iter, y = value, col = factor(chain))) +
-  geom_line() +
-  geom_vline(xintercept = 5000L, linetype = "dashed")
-
-post <- matrix(unlist(draws_sigma_theta_hyperprior), ncol = NCHAIN)
-post_array <- array(post, dim = c(nrow(post), ncol(post), 1),
-                    dimnames = list(NULL, NULL, "a_lambda"))
-post_array <- posterior::as_draws(post_array)
-
-posterior::rhat(post_array)
-posterior::rhat(post_array[-seq_len(5000),, ])
-
-
 # Population-level probabilities
-
 indices <- sample.int(n = nsample, 10L)
 draws_theta <- readRDS(file = file.path(path_results, "draws_theta.rds"))
 
@@ -137,13 +114,38 @@ for (i in indices) {
                      plot = p, bg = "white", base_height = 8)
 }
 
+
+# Hyperparameter controlling the shrinkage of the trees
+draws_sigma_theta_hyperprior <- readRDS(file = file.path(path_results,
+                                                         "sigma_theta_hyperprior.rds"))
+
+data_ <- data.frame(iter = rep(1:NDPOST, times = NCHAIN),
+                    chain = rep(1:NCHAIN, each = NDPOST),
+                    value = unlist(draws_sigma_theta_hyperprior))
+
+p <- ggplot(data_, aes(x = iter, y = value, col = factor(chain))) +
+  geom_line() +
+  geom_vline(xintercept = 5000L, linetype = "dashed")
+cowplot::save_plot(filename = file.path(path_results, "chains_a_lambda.png"),
+                   plot = p, bg = "white", base_height = 8)
+
+post <- matrix(unlist(draws_sigma_theta_hyperprior), ncol = NCHAIN)
+post_array <- array(post, dim = c(nrow(post), ncol(post), 1),
+                    dimnames = list(NULL, NULL, "a_lambda"))
+post_array <- posterior::as_draws(post_array)
+
+posterior::rhat(post_array)
+posterior::rhat(post_array[-seq_len(5000),, ])
+
+
 # Cholesky decomposition of the covariance matrix
 draws_chol_Sigma_V <- readRDS(file = file.path(path_results, "draws_chol_Sigma_V.rds"))
 length(draws_chol_Sigma_V)
 dim(draws_chol_Sigma_V[[1]])
 det(draws_chol_Sigma_V[[1]][,,1])
+B <- qr.Q(qr(stats::contr.sum(d)))
 chains_det <- lapply(draws_chol_Sigma_V, function(x) {
-  sapply(seq_len(NDPOST), function(k) det(x[,,k]))
+  sapply(seq_len(NDPOST), function(k) det(crossprod(x[,,k])))
 })
 data_ <- data.frame(iter = rep(1:NDPOST, times = NCHAIN),
            chain = rep(1:NCHAIN, each = NDPOST),
@@ -152,7 +154,6 @@ data_ <- data.frame(iter = rep(1:NDPOST, times = NCHAIN),
 p <- ggplot(data_, aes(x = iter, y = value, col = factor(chain))) +
   geom_line()
 # Saving
-cowplot::save_plot(filename = file.path(path_results,
-                                        sprintf("zeta_i=%i.png", i)),
+cowplot::save_plot(filename = file.path(path_results, "det_Sigma_V.png"),
                    plot = p, bg = "white", base_height = 8)
 

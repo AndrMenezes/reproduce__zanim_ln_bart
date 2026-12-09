@@ -144,7 +144,8 @@ for (r in seq_len(n_replica)) {
 
   # ZANIM-LN splines
   zanim_ln_sp <- zanicc(Y = Y, X_count = Xbs, X_zi = Xbs, model = "zanim_ln_reg",
-                        ndpost = NDPOST, nskip = NSKIP, keep_draws = TRUE)
+                        ndpost = NDPOST, nskip = NSKIP, keep_draws = TRUE,
+                        covariance_type = "fa_mgp")
 
   # Multinomial-LN-GP
   d <- ncol(Y)
@@ -258,6 +259,7 @@ for (r in seq_len(n_replica)) {
   tab$time <- c(zanim_bart$elapsed_time[3], zanim_ln_bart$elapsed_time[3],
                 mult_bart$elapsed_time[3], mult_ln_bart$elapsed_time[3],
                 zanidm_reg$elapsed_time[3], zanidm_sp$elapsed_time[3],
+                zanim_sp$elapsed_time[3], zanim_ln_sp$elapsed_time[3],
                 dm_reg$elapsed_time[3], elapsed_time_gp[3])
   tab$replica <- r
   list_tab[[r]] <- tab

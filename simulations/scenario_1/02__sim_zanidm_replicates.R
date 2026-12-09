@@ -241,6 +241,7 @@ for (r in seq_len(n_replica)) {
   tab$time <- c(zanim_bart$elapsed_time[3], zanim_ln_bart$elapsed_time[3],
                 mult_bart$elapsed_time[3], mult_ln_bart$elapsed_time[3],
                 zanidm_reg$elapsed_time[3], zanidm_sp$elapsed_time[3],
+                zanim_sp$elapsed_time[3], zanim_ln_sp$elapsed_time[3],
                 dm_reg$elapsed_time[3], elapsed_time_gp[3])
   tab$replica <- r
   list_tab[[r]] <- tab
