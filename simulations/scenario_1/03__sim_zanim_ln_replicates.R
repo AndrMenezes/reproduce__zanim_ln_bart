@@ -157,7 +157,7 @@ for (r in seq_len(n_replica)) {
   elapsed_time_gp <- proc.time() - ini
   fit_p <- fido::to_proportions(fit)
   draws_theta_gp <- aperm(fit_p$Lambda, c(2, 1, 3))
-  draws_abundance_gp <- aperm(fit_p$Eta, c(2, 1, 3))
+  draws_vartheta_gp <- aperm(fit_p$Eta, c(2, 1, 3))
 
   # List with draws by model
   list_draws_theta <- list(zanim_bart = zanim_bart$draws_theta,
@@ -172,16 +172,16 @@ for (r in seq_len(n_replica)) {
                            mult_ln_gp = draws_theta_gp)
 
   list_draws_vartheta <- list(
-    zanim_bart = zanim_bart$draws_abundance,
-    zanim_ln_bart = zanim_ln_bart$draws_abundance,
+    zanim_bart = zanim_bart$draws_vartheta,
+    zanim_ln_bart = zanim_ln_bart$draws_vartheta,
     mult_bart = mult_bart$draws_theta,
-    mult_ln_bart = mult_ln_bart$draws_abundance,
-    zanidm_reg = zanidm_reg$draws_abundance,
-    zanidm_sp = zanidm_sp$draws_abundance,
-    zanim_sp = zanim_sp$draws_abundance,
-    zanim_ln_sp = zanim_ln_sp$draws_abundance,
-    dm_reg = dm_reg$draws_abundance,
-    mult_ln_gp = draws_abundance_gp
+    mult_ln_bart = mult_ln_bart$draws_vartheta,
+    zanidm_reg = zanidm_reg$draws_vartheta,
+    zanidm_sp = zanidm_sp$draws_vartheta,
+    zanim_sp = zanim_sp$draws_vartheta,
+    zanim_ln_sp = zanim_ln_sp$draws_vartheta,
+    dm_reg = dm_reg$draws_vartheta,
+    mult_ln_gp = draws_vartheta_gp
     )
 
   list_draws_zeta <- list(
@@ -231,7 +231,7 @@ for (r in seq_len(n_replica)) {
   structural_zeros <- dplyr::bind_rows(structural_zeros, .id = "model")
 
   # ###
-  # draws <- zanim_ln_bart$draws_abundance
+  # draws <- zanim_ln_bart$draws_vartheta
   #
   # by_category <- lapply(seq_len(d), function(j) {
   #   per_draw <- lapply(seq_len(dim(draws)[3L]), function(k) {

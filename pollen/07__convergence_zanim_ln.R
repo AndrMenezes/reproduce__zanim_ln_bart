@@ -25,7 +25,7 @@ NCHAIN <- 2L
 
 indices <- sample.int(nrow(Y), 10L)
 
-draws_sigma_theta_hyperprior  <- vector(mode = "list", length = NCHAIN)
+draws_a_lambda_hyperprior  <- vector(mode = "list", length = NCHAIN)
 draws_vartheta <- vector(mode = "list", length = NCHAIN)
 draws_theta <- vector(mode = "list", length = NCHAIN)
 draws_zeta <- vector(mode = "list", length = NCHAIN)
@@ -48,13 +48,13 @@ res <- lapply(seq_len(NCHAIN), function(k) {
                     ntrees_theta = NTREES_THETA, ndpost = NDPOST, nskip = NSKIP,
                     keep_draws = TRUE)
   # Saving draws
-  draws_sigma_theta_hyperprior[[k]] <- cbind(ml_bart = ml_bart$sigma_theta_hyperprior,
-                                             mln_bart = mln_bart$sigma_theta_hyperprior,
-                                             zanim_bart = zanim_bart$sigma_theta_hyperprior,
-                                             zanim_ln_bart = zanim_ln_bart$sigma_theta_hyperprior)
-  draws_vartheta[[k]] <- list(mln_bart = mln_bart$draws_abundance[indices,,],
-                              zanim_bart = zanim_bart$draws_abundance[indices,,],
-                              zanim_ln_bart = zanim_ln_bart$draws_abundance[indices,,])
+  draws_a_lambda_hyperprior[[k]] <- cbind(ml_bart = ml_bart$draws_a_lambda_hyperprior,
+                                             mln_bart = mln_bart$draws_a_lambda_hyperprior,
+                                             zanim_bart = zanim_bart$draws_a_lambda_hyperprior,
+                                             zanim_ln_bart = zanim_ln_bart$draws_a_lambda_hyperprior)
+  draws_vartheta[[k]] <- list(mln_bart = mln_bart$draws_vartheta[indices,,],
+                              zanim_bart = zanim_bart$draws_vartheta[indices,,],
+                              zanim_ln_bart = zanim_ln_bart$draws_vartheta[indices,,])
   draws_theta[[k]] <- list(ml_bart = ml_bart$draws_theta[indices,,],
                            mln_bart = mln_bart$draws_theta[indices,,],
                            zanim_bart = zanim_bart$draws_theta[indices,,],
@@ -66,12 +66,12 @@ res <- lapply(seq_len(NCHAIN), function(k) {
 
 })
 
-saveRDS(object = draws_sigma_theta_hyperprior,
-        file = file.path(path_results, "sigma_theta_hyperprior.rds"))
+saveRDS(object = draws_a_lambda_hyperprior,
+        file = file.path(path_results, "draws_a_lambda_hyperprior.rds"))
 saveRDS(object = draws_theta, file = file.path(path_results, "draws_theta.rds"))
+saveRDS(object = draws_vartheta, file = file.path(path_results, "draws_vartheta.rds"))
 saveRDS(object = draws_zeta, file = file.path(path_results, "draws_zeta.rds"))
 saveRDS(object = draws_chol_Sigma_V,
         file = file.path(path_results, "draws_chol_Sigma_V.rds"))
 
 gc()
-

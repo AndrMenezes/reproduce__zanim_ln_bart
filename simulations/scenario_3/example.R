@@ -79,9 +79,9 @@ zanim_ln_dart <- load_model(model_dir = dir_results_obj, file_name = "zanim_ln_d
 
 
 c(zanim_ln_bart=zanicc::compute_js(true_vartheta,
-                     apply(zanim_ln_bart$draws_abundance, c(1, 2), mean)),
+                     apply(zanim_ln_bart$draws_vartheta, c(1, 2), mean)),
   zanim_ln_dart=zanicc::compute_js(true_vartheta,
-                     apply(zanim_ln_dart$draws_abundance, c(1, 2), mean)))
+                     apply(zanim_ln_dart$draws_vartheta, c(1, 2), mean)))
 
 c(zanim_ln_bart=zanicc::compute_kl_simplex(true_theta,
                      apply(zanim_ln_bart$draws_theta, c(1, 2), mean)),
@@ -94,9 +94,9 @@ c(zanim_ln_bart=zanicc::compute_js(true_zeta,
                      apply(zanim_ln_dart$draws_zeta, c(1, 2), mean)))
 
 js_zanim_bart <- zanicc::compute_js(true_vartheta,
-                                    apply(zanim_bart$draws_abundance, c(1, 2), mean))
+                                    apply(zanim_bart$draws_vartheta, c(1, 2), mean))
 js_zanim_ln_bart <- zanicc::compute_js(true_vartheta,
-                                       apply(zanim_ln_bart$draws_abundance, c(1, 2), mean))
+                                       apply(zanim_ln_bart$draws_vartheta, c(1, 2), mean))
 
 
 # Plot ------------------------------------------------------------------------

@@ -81,7 +81,7 @@ for (r in seq_len(NREPLICAS)) {
     mt_zi <- compute_classification_metrics(truth = 1L*(covariates_zi != 0),
                                             estimated = 1L*(mod$mppi_zeta > 0.5))
     js_vartheta <- zanicc::compute_js(true_vartheta,
-                                      apply(mod$draws_abundance, c(1, 2), mean))
+                                      apply(mod$draws_vartheta, c(1, 2), mean))
     kl_theta <- zanicc::compute_kl_simplex(true_theta,
                                            apply(mod$draws_theta, c(1, 2), mean))
     kl_zeta <- mean(zanicc::compute_kl_prob(true_zeta,

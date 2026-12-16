@@ -40,7 +40,7 @@ run_models <- function(Y, X, hyper = .hyper,
     elapse <- proc.time() - ini
     fit_p <- fido::to_proportions(fit)
     mod <- list(draws_theta = aperm(fit_p$Lambda, c(2, 1, 3)),
-                draws_abundance = aperm(fit_p$Eta, c(2, 1, 3)),
+                draws_vartheta = aperm(fit_p$Eta, c(2, 1, 3)),
                 elapsed_time = elapse)
     rm(fit); gc()
   } else {
@@ -67,8 +67,8 @@ run_models <- function(Y, X, hyper = .hyper,
   } else {
     ess <- unname(coda::effectiveSize(
       coda::as.mcmc(compute_frob_chain(true_values = true_varthetas,
-                                       draws = mod$draws_abundance))))
-    m_va <- compute_metrics(true_values = true_varthetas, draws = mod$draws_abundance)
+                                       draws = mod$draws_vartheta))))
+    m_va <- compute_metrics(true_values = true_varthetas, draws = mod$draws_vartheta)
     m_va <- c(m_va, ess = ess, ess_sec = ess / sec)
   }
   tab <- cbind(theta = m_th, vartheta = m_va)

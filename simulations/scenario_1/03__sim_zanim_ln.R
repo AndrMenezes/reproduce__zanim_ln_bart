@@ -198,7 +198,7 @@ fit <- fido::basset(t(Y), t(X), Theta = function(X) matrix(0, d - 1, n),
 elapsed_time_gp <- proc.time() - ini
 fit_p <- fido::to_proportions(fit)
 draws_theta_gp = aperm(fit_p$Lambda, c(2, 1, 3))
-draws_abundance_gp = aperm(fit_p$Eta, c(2, 1, 3))
+draws_vartheta_gp = aperm(fit_p$Eta, c(2, 1, 3))
 
 
 
@@ -216,13 +216,13 @@ res_theta <- lapply(list_draws, function(x) {
 })
 res_theta <- dplyr::bind_rows(res_theta, .id = "model")
 
-list_draws <- list(zanim_bart = zanim_bart$draws_abundance,
-                   zanim_ln_bart = zanim_ln_bart$draws_abundance,
+list_draws <- list(zanim_bart = zanim_bart$draws_vartheta,
+                   zanim_ln_bart = zanim_ln_bart$draws_vartheta,
                    mult_bart = mult_bart$draws_theta,
-                   mult_ln_bart = mult_ln_bart$draws_abundance,
-                   zanidm_reg = zanidm_reg$draws_abundance,
-                   dm_reg = dm_reg$draws_abundance,
-                   mult_ln_gp = draws_abundance_gp)
+                   mult_ln_bart = mult_ln_bart$draws_vartheta,
+                   zanidm_reg = zanidm_reg$draws_vartheta,
+                   dm_reg = dm_reg$draws_vartheta,
+                   mult_ln_gp = draws_vartheta_gp)
 res_vartheta <- lapply(list_draws, function(x) {
   compute_metrics(true_varthetas, x)
 })

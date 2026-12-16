@@ -357,9 +357,9 @@ apply(tab_leaves_count, 1, function(x) colnames(tab_leaves_count)[which.max(x)])
 # Frob --------------------------------------------------------------------
 
 frob_chain_ml_bart <- compute_frob_chain(Y_rel, draws = ml_bart$draws_theta)
-frob_chain_mln_bart <- compute_frob_chain(Y_rel, draws = mln_bart$draws_abundance)
-frob_chain_zanim_bart <- compute_frob_chain(Y_rel, draws = zanim_bart$draws_abundance)
-frob_chain_zanim_ln_bart <- compute_frob_chain(Y_rel, draws = zanim_ln_bart$draws_abundance)
+frob_chain_mln_bart <- compute_frob_chain(Y_rel, draws = mln_bart$draws_vartheta)
+frob_chain_zanim_bart <- compute_frob_chain(Y_rel, draws = zanim_bart$draws_vartheta)
+frob_chain_zanim_ln_bart <- compute_frob_chain(Y_rel, draws = zanim_ln_bart$draws_vartheta)
 frob_chain_dm_reg <- compute_frob_chain(Y_rel, draws = dm_bvs$varthetas)
 frob_chain_zidm_reg <- compute_frob_chain(Y_rel, draws = zidm_bvs$varthetas)
 df <- data.frame(kl = c(frob_chain_ml_bart, frob_chain_mln_bart, frob_chain_zanim_bart,
