@@ -1,76 +1,95 @@
 rm(list = ls());gc()
 
+# Packages
+library(zanicc)
+library(fido)
+source("./simulations/scenario_2/_run_models.R")
+
 # Extract command arguments from terminal using Rscript
 args <- commandArgs(trailingOnly = TRUE)
-
-if (length(args) != 3) {
-  stop("Usage: Rscript run_simulation.R <sample size> <dimension> <dgp>")
-}
 
 # Globals
 I <- as.integer(args[1L]) # sample size
 J <- as.integer(args[2L]) # dimension
-H <- as.integer(args[3L]) # dimension
+H <- as.integer(args[3L]) # DGP
 
-# H=I=J=1L
+# I <- 1L # sample size
+# J <- 1L # dimension
+# H <- 2L # DGP
 
 N_REPLICAS <- 6L
-DIMENSION <- c(20L, 40L, 100L)[J]
 N_SAMPLES <- c(200L, 500L, 1000L)[I]
-DGP <- c("zanim_ln", "zanidm")[H]
-cat(sprintf("Running DGP=%d dimension=%s and sample size=%d \n", DGP, DIMENSION, N_SAMPLES))
-
-
-# Packages
-library(zanicc)
-library(parallel)
-source("./_run_models.R")
-source("./_models_specification.R")
+DIMENSION <- c(20L, 40L, 100L)[J]
+DGP <- c("zanidm", "zanim_ln")[H]
+cat(sprintf("Running DGP=%s, dimension=%i, and sample size=%i \n",
+            DGP, DIMENSION, N_SAMPLES))
 
 # Local path
-path_local <- "./simulations/scenario_2/"
-path_data <- "./data"
-path_res <- sprintf("./results/%", dgp)
+dir_local <- "./simulations/scenario_2"
+dir_data <- file.path(dir_local, "data")
+dir_res <- file.path(dir_local, sprintf("results/%s_d=%i_n=%i", DGP, DIMENSION, N_SAMPLES))
+if (!dir.exists(dir_res)) dir.create(dir_res, recursive = TRUE)
 
-# Files to export results and track back
-FOUT <- file.path(path_res, paste0("out_d", DIMENSION, "_n", N_SAMPLES, ".txt"))
-LOG_FILE <- file.path(path_res, paste0("log_d", DIMENSION, "_n", N_SAMPLES, ".txt"))
+# Files to export results and track progress
+FOUT <- file.path(dir_res, "metrics.txt")
+LOG_FILE <- file.path(dir_res, "log.txt")
 
 # Indices to select the data
 idx <- seq_len(N_SAMPLES)
-# r=i=1
 
-for (i in seq_len(LEN_MODELS)) {
+# Models specifications
+NDPOST <- 5000L
+NSKIP <- 5000L
+MODELS_SPECS <- list(
+  ml_bart = list(model = "ml_bart", ndpost = NDPOST, nskip = NSKIP,
+                 ntrees_theta = 100L),
+  mln_bart = list(model = "mln_bart", ndpost = NDPOST, nskip = NSKIP,
+                  ntrees_theta = 100L, covariance_type = "fa_mgp"),
+  zanim_bart = list(model = "zanim_bart",
+                    ndpost = NDPOST, nskip = NSKIP, ntrees_theta = 100L,
+                    ntrees_zeta = 100L),
+  zanim_ln_bart = list(model = "zanim_ln_bart",
+                       ndpost = NDPOST, nskip = NSKIP, ntrees_theta = 100L,
+                       ntrees_zeta = 100L, covariance_type = "fa_mgp"),
+  zanidm_sp = list(model = "zanidm_sp", ndpost = NDPOST, nskip = NSKIP,
+                   df_bs = 3L),
+  zanim_sp = list(model = "zanim_sp", ndpost = NDPOST, nskip = NSKIP,
+                  df_bs = 3L),
+  zanidm_reg = list(model = "zanidm_reg", ndpost = NDPOST, nskip = NSKIP),
+  dm_reg = list(model = "dm_reg", ndpost = NDPOST, nskip = NSKIP),
+  mult_gp_sq_exp = list(model = "mult_gp_sq_exp", ndpost = NDPOST)
+)
+LEN_MODELS <- length(MODELS_SPECS)
 
-  hyper_cur <- MODELS_SPECS[[i]]
-
-  # (I tried parallel this, but it is worse, especially when n is large)
-  # Run given model for a replica
-  lapply(X = seq_len(N_REPLICAS), FUN = function(r) {
-
-    # Import data
-    ff <- file.path(path_data, paste0("sim_data_", dgp, "__d=", DIMENSION, "_r=", r, ".rds"))
-    dat <- readRDS(file = ff)
-    Y <- dat$Y[idx, ]
-    X <- dat$X[idx, ]
-    true_thetas <- dat$true_thetas[idx, ]
-    true_varthetas <- dat$true_varthetas[idx, ]
-    true_zetas <- dat$true_zetas[idx, ]
-    out <- run_models(Y = Y, X = X, hyper = hyper_cur,
-                      true_thetas = true_thetas,
-                      true_varthetas = true_varthetas,
-                      true_zetas = true_zetas)
-    out$replica <- r
+r <- 1L
+# Replicates
+for (r in seq_len(N_REPLICAS)) {
+  # Import data
+  ff <- file.path(dir_data, sprintf("sim_data_%s__d=%i_r=%i.rds", DGP, DIMENSION, r))
+  dat <- readRDS(file = ff)
+  Y <- dat$Y[idx, ]
+  X <- dat$X[idx, ]
+  true_thetas <- dat$true_thetas[idx, ]
+  true_varthetas <- dat$true_varthetas[idx, ]
+  true_zetas <- dat$true_zetas[idx, ]
+  true_structural_zeros <- 1L - dat$Z[idx, ]
+  # Fit models and compute metrics
+  for (k in seq_len(LEN_MODELS)) {
+    cat("replica", r, "of", N_REPLICAS, "\n")
+    cat("model:",  MODELS_SPECS[[k]]$model, k, "of", LEN_MODELS, "\n")
+    res <- run_models(Y = Y, X = X, true_thetas = true_thetas,
+                      true_varthetas = true_varthetas, true_zetas = true_zetas,
+                      true_structural_zeros = true_structural_zeros,
+                      hyper = MODELS_SPECS[[k]],
+                      save_mod = FALSE)
+    cat("\n\n")
+    res$replica <- r
     # Export results
-    write.table(x = out, file = FOUT,
+    write.table(x = res, file = FOUT,
                 append = TRUE, row.names = FALSE, col.names = FALSE)
     # Update log-file
-    write.table(data.frame(r, i),
+    write.table(data.frame(r, k),
                 file = LOG_FILE, sep = "\t", append = TRUE, col.names = FALSE,
                 row.names = FALSE, quote = FALSE)
-    return(TRUE)
-  })
+  }
 }
-gc();
-
-cat(sprintf("\n Finished dimension=%d and sample size=%d \n", DIMENSION, N_SAMPLES))
