@@ -1,38 +1,50 @@
-compute_metrics <- function(true_values, draws, kl_fun = zanicc::compute_kl_simplex) {
+compute_metrics <- function(true_values, draws,
+                            div_fun = zanicc::compute_kl_simplex) {
   estimates = apply(draws, c(1, 2), mean)
   q_lo_95 <- apply(draws, c(1, 2), quantile, probs = 0.025)
   q_up_95 <- apply(draws, c(1, 2), quantile, probs = 0.975)
-  q_lo_50 <- apply(draws, c(1, 2), quantile, probs = 0.25)
-  q_up_50 <- apply(draws, c(1, 2), quantile, probs = 0.75)
-  c(kl = mean(kl_fun(true_values, estimates)),
-    frob = zanicc::compute_frob(true_values, estimates),
-    abs_diff = zanicc::compute_abs_diff(true_values, estimates),
-    coverage_95 = zanicc::compute_coverage(true_values, q_lo_95, q_up_95),
-    coverage_50 = zanicc::compute_coverage(true_values,  q_lo_50, q_up_50))
+  c(divergence = mean(div_fun(true_values, estimates)),
+    coverage_95 = zanicc::compute_coverage(true_values, q_lo_95, q_up_95))
 }
 
 # Default hyper-parameters
-.hyper <- list(model = "mult_bart", ndpost = 1000L, nskip = 1000L,
-               ntrees_theta = 20L, ntrees_zeta = 20L, covariance_type = "fa_mgp")
+# .hyper <- list(model = "ml_bart", ndpost = 1000L, nskip = 1000L,
+#                ntrees_theta = 20L, ntrees_zeta = 20L, covariance_type = "fa_mgp",
+#                df_bs = 6L)
 
 #' Wrapper function to run models and compute statistics of predictions against the
 #' true values.
-run_models <- function(Y, X, hyper = .hyper,
+run_models <- function(Y, X,
                        true_thetas, true_varthetas, true_zetas,
+                       true_structural_zeros,
+                       hyper,
                        save_mod = FALSE, path_save = NULL,
-                       fname = paste0("mod_", hyper$model, ".rds")) {
+                       fname = "mod.rds") {
+  d <- ncol(Y)
+  n <- nrow(Y)
 
-  model <- match.arg(hyper$model, c("mult_bart", "mult_ln_bart",
+  model <- match.arg(hyper$model, c("ml_bart", "mln_bart",
                                     "zanim_bart", "zanim_ln_bart",
-                                    "zanim_reg", "zanidm_reg",
-                                    "dm_reg", "mult_gp_sq_exp"))
-  # Add intercept for regression models
-  if (model %in% c("zanim_reg", "zanidm_reg", "dm_reg")) X <- cbind(1, X)
+                                    "zanim_sp", "zanidm_sp",
+                                    "zanidm_reg", "dm_reg", "mult_gp_sq_exp"))
 
+  if (grepl("bart", model)) {
+    label_model <- paste0(model, "_", hyper$ntrees_theta)
+    if (model %in% c("zanim_bart", "zanim_ln_bart"))
+      label_model <- paste0(model, "_", hyper$ntrees_theta, "_", hyper$ntrees_zeta)
+  } else label_model <- model
+
+  # Add intercept for regression models
+  if (model %in% c("zanidm_reg", "dm_reg")) X <- cbind(1, X)
+  if (model %in% c("zanim_sp", "zanidm_sp")) {
+    # X2int <- model.matrix(~ . ^2, data = as.data.frame(X))
+    Xbs <- lapply(seq_len(ncol(X)),
+                  function(j) splines::bs(X[, j], df = hyper$df_bs, intercept = FALSE))
+    X <- do.call(cbind, Xbs)
+    model <- if (label_model == "zanim_sp") "zanim_reg" else "zanidm_reg"
+  }
 
   if (model == "mult_gp_sq_exp") {
-    d <- ncol(Y)
-    n <- nrow(Y)
     ini <- proc.time()
     fit <- fido::basset(t(Y), t(X), Theta = function(X) matrix(0, d - 1, n),
                         Gamma = function(X) fido::SE(X, sigma = 1),
@@ -47,59 +59,49 @@ run_models <- function(Y, X, hyper = .hyper,
     mod <- zanicc(Y = Y, X_count = X, X_zi = X, model = model,
                   ntrees_theta = hyper$ntrees_theta,
                   ntrees_zeta = hyper$ntrees_zeta, ndpost = hyper$ndpost,
-                  nskip = hyper$nskip, keep_draws = TRUE, save_trees = FALSE,
-                  covariance_type = hyper$covariance_type)
-  }
-  # ESS of FROB
-  ess <- unname(coda::effectiveSize(
-    coda::as.mcmc(zanicc::compute_frob_chain(true_values = true_thetas,
-                                             draws = mod$draws_theta))))
-  sec <- unname(mod$elapsed_time[3L])
-  m_th <- compute_metrics(true_values = true_thetas, draws = mod$draws_theta)
-  m_th <- c(m_th, ess = ess, ess_sec = ess / sec)
-
-  if (model == "mult_bart") {
-    ess <- unname(coda::effectiveSize(
-      coda::as.mcmc(compute_frob_chain(true_values = true_varthetas,
-                                       draws = mod$draws_theta))))
-    m_va <- compute_metrics(true_values = true_varthetas, draws = mod$draws_theta)
-    m_va <- c(m_va, ess = ess, ess_sec = ess / sec)
-  } else {
-    ess <- unname(coda::effectiveSize(
-      coda::as.mcmc(compute_frob_chain(true_values = true_varthetas,
-                                       draws = mod$draws_vartheta))))
-    m_va <- compute_metrics(true_values = true_varthetas, draws = mod$draws_vartheta)
-    m_va <- c(m_va, ess = ess, ess_sec = ess / sec)
-  }
-  tab <- cbind(theta = m_th, vartheta = m_va)
-  # Add zero-inflation metrics
-  if (!(model %in% c("mult_bart", "mult_ln_bart", "dm_reg", "mult_gp_sq_exp"))) {
-    ess <- unname(coda::effectiveSize(
-      coda::as.mcmc(compute_frob_chain(true_values = true_zetas,
-                                       draws = mod$draws_zeta))))
-    m_z <- compute_metrics(true_values = true_zetas, draws = mod$draws_zeta,
-                           kl_fun = zanicc::compute_kl_prob)
-    m_z <- c(m_z, ess = ess, ess_sec = ess / sec)
-    tab <- cbind(theta = m_th, vartheta = m_va, zeta = m_z)
+                  nskip = hyper$nskip, covariance_type = hyper$covariance_type,
+                  keep_draws = TRUE)
   }
 
-  if (save_mod) saveRDS(object = mod, file = file.path(path_save, fname))
-
-  if (grepl("bart", model)) {
-    label_model <- paste0(model, "_", hyper$ntrees_theta)
-    if (model %in% c("zanim_bart", "zanim_ln_bart"))
-      label_model <- paste0(model, "_", hyper$ntrees_theta, "_", hyper$ntrees_zeta)
+  # Compute metrics
+  metrics <- compute_metrics(true_values = true_thetas,
+                             draws = mod$draws_theta,
+                             div_fun = zanicc::compute_kl_simplex)
+  names(metrics) <- c("kl_theta", "coverage_95_theta")
+  if (model != "ml_bart") {
+    metrics_vartheta <- compute_metrics(true_values = true_varthetas,
+                                        draws = mod$draws_vartheta,
+                                        div_fun = zanicc::compute_js)
+    names(metrics_vartheta) <- c("kl_vartheta", "coverage_95_vartheta")
+    metrics <- c(metrics, metrics_vartheta)
   }
-  else label_model <- model
+  if (model %in% c("zanim_bart", "zanim_ln_bart", "zanim_reg", "zanidm_reg")) {
+    metrics_zeta <- compute_metrics(true_values = true_zetas,
+                                    draws = mod$draws_zeta,
+                                    div_fun = zanicc::compute_js)
+    names(metrics_zeta) <- c("kl_zeta", "coverage_95_zeta")
 
-  tab <- as.data.frame(tab)
+    is_zero <- Y == 0L
+    by_category <- lapply(seq_len(d), function(j) {
+      per_draw <- lapply(seq_len(dim(mod$draws_vartheta)[3L]), function(k) {
+        compute_classification_metrics(
+          truth = true_structural_zeros[is_zero[, j], j],
+          estimated = as.integer(mod$draws_vartheta[is_zero[, j], j, k] == 0L))
+      })
+      colMeans(do.call(rbind, per_draw))
+    })
+    # Average over categories
+    metrics_structural <- colMeans(do.call(rbind, by_category))
+    metrics <- c(metrics, metrics_zeta, metrics_structural)
+  }
+  metrics <- c(metrics, runtime = unname(mod$elapsed_time[3L]))
+
+  tab <- as.data.frame(metrics)
   tab$model <- label_model
-  tab$metric <- rownames(tab)
-  res <- as.data.frame(tidyr::pivot_longer(tab, cols = -c(model, metric),
-                                           names_to = "parameter"))
-  res <- rbind(res, data.frame(model = label_model, metric = "sec",
-                               parameter = "all", value = mod$elapsed_time[3]))
-  # attr(res, "time") <- mod$elapsed_time
-  # rm(mod); gc()
-  res
+  tab$parameter <- rownames(tab)
+  rownames(tab) <- NULL
+  colnames(tab)[1L] <- "value"
+  tab <- tab[, c("model", "parameter", "value")]
+  if (save_mod) saveRDS(object = mod, file = file.path(path_save, fname))
+  return(tab)
 }

@@ -12,13 +12,13 @@ files <- list.files(path = path_res, pattern = ".txt")
 
 models_order <- c("zanim_bart_100_20", "zanim_ln_bart_100_20",
                   "zanidm_reg", "dm_reg",
-                  "mult_bart_100", "mult_ln_bart_100", "mult_gp_sq_exp")
+                  "ml_bart_100", "mln_bart_100", "mult_gp_sq_exp")
 models_label <- c("zanim_bart_100" = "ZANIM-BART",
                   "zanim_ln_bart_100" = "ZANIM-LN-BART",
                   "zanidm_reg" = "ZANIDM-reg",
                   "dm_reg" = "DM-reg",
-                  "mult_bart_100" = "ML-BART",
-                  "mult_ln_bart_100" = "MLN-BART",
+                  "ml_bart_100" = "ML-BART",
+                  "mln_bart_100" = "MLN-BART",
                   "mult_gp_sq_exp" = "MLN-GP")
 n_models <- length(models_order)
 

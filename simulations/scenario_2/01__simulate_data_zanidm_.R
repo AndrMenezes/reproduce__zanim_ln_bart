@@ -58,7 +58,7 @@ sim_functional_form <- function(n_sample, p, d) {
 # Simulate the data ------------------------------------------------------------
 
 set.seed(1212)
-n_replicas <- 6L
+n_replicas <- 6L # 50L
 min_trial <- 1000L
 max_trial <- 5000L
 n_samples <- c(200L, 500L, 1000L)
@@ -70,39 +70,49 @@ tau <- (1 - a0) / a0
 scenarios <- expand.grid(d = d, p = p)
 len_scenarios <- nrow(scenarios)
 
-for (i in seq_len(len_scenarios)) {
+for (k in seq_len(len_scenarios)) {
+  cat(k, "of", len_scenarios, "\n")
+  p_cur <- scenarios$p[k]
+  d_cur <- scenarios$d[k]
   # Functional form (it should be fixed across the replicates)
-  dat_fixed <- sim_functional_form(d = scenarios$d[i], p = scenarios$p[i],
-                                   n_sample = n_samples_max)
+  dat_fixed <- sim_functional_form(n_sample = n_samples_max,
+                                   p = p_cur, d = d_cur)
+  X_cur <- dat_fixed$X
+  true_alphas <- dat_fixed$true_alphas
+  true_thetas <- dat_fixed$true_thetas
+  true_zetas <- dat_fixed$true_zetas
   # Number of trials (also fixed across the replicates)
   n_trials <- sample(seq.int(min_trial, max_trial), n_samples_max, replace = TRUE)
   # Now, we can simulate several replicates of the counts and vartheta
   for (r in seq_len(n_replicas)) {
 
-    true_varthetas <- Y <- Z <- matrix(nrow = n_samples_max, ncol = scenarios$d[i])
+    true_varthetas <- Y <- Z <- matrix(nrow = n_samples_max, ncol = d_cur)
     for (i in seq_len(n_samples_max)) {
-      ld <- stats::rgamma(n = scenarios$d[i], shape = tau*dat_fixed$true_alphas[i, ],
+      # Random effects
+      ld <- stats::rgamma(n = d_cur, shape = tau*true_alphas[i, ],
                           rate = 1.0)
       ld <- pmax(ld, 1e-10)
-      Z[i, ] <- stats::rbinom(n = scenarios$d[i], size = 1L,
-                              prob = 1.0 - dat_fixed$true_zetas[i, ])
-      if (all(Z[i, ] == 0)) {
-        Y[i, ] <- 0L
-        true_varthetas[i, ] <- 0.0
-      } else  {
-        ld <- ld * Z[i, ]
-        true_varthetas[i, ] <- ld / sum(ld)
-        Y[i, ] <- stats::rmultinom(n = 1L, size = n_trials[i],
-                                   prob = true_varthetas[i, ])
-      }
+      # Structural zeros
+      Z[i, ] <- stats::rbinom(n = d_cur, size = 1L, prob = 1.0 - true_zetas[i, ])
+      while (all(Z[i, ] == 0))
+        Z[i, ] <- stats::rbinom(n = d_cur, size = 1L, prob = 1.0 - true_zetas[i, ])
+      # Counts
+      ld <- ld * Z[i, ]
+      true_varthetas[i, ] <- ld / sum(ld)
+      Y[i, ] <- stats::rmultinom(n = 1L, size = n_trials[i], prob = true_varthetas[i, ])
     }
     # We don't need to save X, theta_ij and zeta_ij for all replicates, as they are the
     # same. However, it is easier this way, particularly when fitting the models and
     # computing the metrics
-    dat <- list(Y = Y, X = dat_fixed$X, Z = Z, true_thetas = dat_fixed$true_thetas,
-                true_zetas = dat_fixed$true_zetas, true_varthetas = true_varthetas)
+    dat <- list(Y = Y, X = X_cur, Z = Z, true_thetas = true_thetas,
+                true_zetas = true_zetas, true_varthetas = true_varthetas)
+    total_zeros <- colMeans(Y == 0L)
+    structural_zeros <- colMeans(1L - Z)
+    sampling_zeros <- total_zeros - structural_zeros
+    cat("total", mean(total_zeros), "structural:",mean(structural_zeros),
+        "sampling:", mean(sampling_zeros), "\n")
     # Saving
-    ff <- paste0("sim_data_zanidm__d=", scenarios$d[i], "_r=", r, ".rds")
+    ff <- paste0("sim_data_zanidm__d=", d_cur, "_r=", r, ".rds")
     saveRDS(object = dat, file = file.path(path_res, ff))
   }
 }

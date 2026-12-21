@@ -44,7 +44,8 @@ for (i in seq_len(LEN_MODELS)) {
 
   hyper_cur <- MODELS_SPECS[[i]]
 
-  # Run given model for a replica (I tried parallel this, but it is worse, especially when n is large)
+  # (I tried parallel this, but it is worse, especially when n is large)
+  # Run given model for a replica
   lapply(X = seq_len(N_REPLICAS), FUN = function(r) {
 
     # Import data
@@ -56,7 +57,8 @@ for (i in seq_len(LEN_MODELS)) {
     true_varthetas <- dat$true_varthetas[idx, ]
     true_zetas <- dat$true_zetas[idx, ]
     out <- run_models(Y = Y, X = X, hyper = hyper_cur,
-                      true_thetas = true_thetas, true_varthetas = true_varthetas,
+                      true_thetas = true_thetas,
+                      true_varthetas = true_varthetas,
                       true_zetas = true_zetas)
     out$replica <- r
     # Export results
